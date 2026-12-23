@@ -55,6 +55,8 @@ const FOOTER_LINKS = [
   {
     title: "Profissionais",
     links: [
+      { href: "/consultorios/sao-paulo-sp", label: "Consultórios em São Paulo" },
+      { href: "/consultorios/rio-de-janeiro-rj", label: "Consultórios no Rio de Janeiro" },
       { href: "/consultorios/santo-andre-sp", label: "Consultórios em Santo André" },
       { href: "/espacos?local=Maring%C3%A1", label: "Salas em Maringá" },
       { href: "/espacos?tipo=psicologia&local=Maring%C3%A1", label: "Salas para psicólogos" },

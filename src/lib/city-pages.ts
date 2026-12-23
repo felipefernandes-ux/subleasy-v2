@@ -20,6 +20,10 @@ export type CityPage = {
   slug: string;
   city: string;
   state: string;
+  /** Nome do estado por extenso, para os dados estruturados. */
+  stateName: string;
+  /** Cidade que pede artigo: "no Rio de Janeiro", "do Rio de Janeiro". Sem isso, "em" e "de". */
+  article?: "o";
   /** Cidade sem acento, a mesma chave da busca. */
   key: string;
   /** Imagem do topo, em /public. */
@@ -36,6 +40,7 @@ export const CITY_PAGES: CityPage[] = [
     slug: "santo-andre-sp",
     city: "Santo André",
     state: "SP",
+    stateName: "São Paulo",
     key: "santo andre",
     art: "/cidades/santo-andre-sp.webp",
     // Novembro de 2026: 4 de 14 cliques no WhatsApp do site inteiro, mais que qualquer outra cidade.
@@ -69,13 +74,110 @@ export const CITY_PAGES: CityPage[] = [
       },
     ],
     nearby: [
+      { city: "São Paulo", state: "SP" },
       { city: "São Caetano do Sul", state: "SP" },
       { city: "São Bernardo do Campo", state: "SP" },
       { city: "Mauá", state: "SP" },
       { city: "Diadema", state: "SP" },
     ],
   },
+  {
+    slug: "sao-paulo-sp",
+    city: "São Paulo",
+    state: "SP",
+    stateName: "São Paulo",
+    key: "sao paulo",
+    art: "/cidades/sao-paulo-sp.webp",
+    neighborhoods: [
+      {
+        name: "Pinheiros",
+        match: ["pinheiros"],
+        text: "Zona Oeste. A estação Pinheiros liga a Linha 4-Amarela do metrô à Linha 9-Esmeralda de trem.",
+      },
+      {
+        name: "Perdizes",
+        match: ["perdizes"],
+        text: "Zona Oeste, bairro da PUC-SP. Tem a estação Perdizes, da Linha 6-Laranja do metrô.",
+      },
+      {
+        name: "Moema",
+        match: ["moema"],
+        text: "Zona Sul, perto do Parque Ibirapuera. A estação Moema fica na Linha 5-Lilás do metrô.",
+      },
+      {
+        name: "Brooklin",
+        match: ["brooklin"],
+        text: "Zona Sul. A estação Brooklin, da Linha 5-Lilás, atende quem chega de metrô.",
+      },
+      {
+        name: "Tatuapé",
+        match: ["tatuape"],
+        text: "Zona Leste. A estação Tatuapé reúne a Linha 3-Vermelha do metrô e as linhas 11-Coral e 12-Safira de trem.",
+      },
+      {
+        name: "Vila Gomes Cardim",
+        match: ["gomes cardim"],
+        text: "Zona Leste, no distrito do Tatuapé. As estações Carrão e Tatuapé, da Linha 3-Vermelha, atendem a região.",
+      },
+      {
+        name: "Mooca",
+        match: ["mooca"],
+        text: "Zona Leste. A Avenida Paes de Barros cruza o bairro e serve de referência para o paciente.",
+      },
+    ],
+    nearby: [
+      { city: "Santo André", state: "SP" },
+      { city: "São Caetano do Sul", state: "SP" },
+      { city: "São Bernardo do Campo", state: "SP" },
+      { city: "Guarulhos", state: "SP" },
+      { city: "Osasco", state: "SP" },
+    ],
+  },
+  {
+    slug: "rio-de-janeiro-rj",
+    city: "Rio de Janeiro",
+    state: "RJ",
+    stateName: "Rio de Janeiro",
+    article: "o",
+    key: "rio de janeiro",
+    art: "/cidades/rio-de-janeiro-rj.webp",
+    neighborhoods: [
+      {
+        // "Barra da Tijuca" também contém "Tijuca", mas começa antes no texto e por isso fica com a sala.
+        name: "Barra da Tijuca",
+        match: ["barra da tijuca"],
+        text: "Zona Oeste. A estação Jardim Oceânico, da Linha 4 do metrô, liga a Barra a Ipanema e ao BRT.",
+      },
+      {
+        name: "Recreio dos Bandeirantes",
+        match: ["recreio"],
+        text: "Zona Oeste, vizinho à Barra. Não tem metrô: o acesso por transporte público é pelo BRT.",
+      },
+      {
+        name: "Ipanema",
+        match: ["ipanema"],
+        text: "Zona Sul. Tem duas estações de metrô: General Osório e Nossa Senhora da Paz.",
+      },
+      {
+        name: "Tijuca",
+        match: ["tijuca"],
+        text: "Zona Norte. Fica na Linha 1 do metrô, com estações como Afonso Pena, Saens Peña e Uruguai.",
+      },
+    ],
+    nearby: [
+      { city: "Niterói", state: "RJ" },
+      { city: "Nilópolis", state: "RJ" },
+      { city: "Duque de Caxias", state: "RJ" },
+      { city: "Nova Iguaçu", state: "RJ" },
+      { city: "São Gonçalo", state: "RJ" },
+    ],
+  },
 ];
+
+/** "em São Paulo" ou "no Rio de Janeiro". */
+export const inCity = (page: CityPage) => `${page.article ? "no" : "em"} ${page.city}`;
+/** "de São Paulo" ou "do Rio de Janeiro". */
+export const ofCity = (page: CityPage) => `${page.article ? "do" : "de"} ${page.city}`;
 
 export const cityPagePath = (page: CityPage) => `/consultorios/${page.slug}`;
 

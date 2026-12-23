@@ -8,7 +8,7 @@ import { Reveal } from "@/components/reveal";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ArrowRightIcon, CheckIcon, Eyebrow, buttonClasses } from "@/components/ui";
-import { cityPagePath, getCityListings, neighborhoodOf, type CityListing, type CityPage } from "@/lib/city-pages";
+import { cityPagePath, findCityPage, getCityListings, inCity, neighborhoodOf, ofCity, type CityListing, type CityPage } from "@/lib/city-pages";
 import { BILLING_TYPES, BILLING_TYPE_KEYS, BILLING_UNIT, formatPrice, type BillingType } from "@/lib/listing-options";
 import { SITE_URL } from "@/lib/site";
 
@@ -38,9 +38,16 @@ function summarize(page: CityPage, listings: CityListing[]) {
 }
 
 const list = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} e ${items.at(-1)}`);
-/** "no bairro Centro" ou "nos bairros Centro, Vila Guiomar e Casa Branca". */
-const inHoods = (names: string[]) => (names.length === 0 ? "" : names.length === 1 ? ` no bairro ${names[0]}` : ` nos bairros ${list(names)}`);
+/** "no bairro Centro", "nos bairros Centro e Casa Branca" ou, na cidade grande, "em bairros como" os quatro primeiros. */
+const inHoods = (names: string[]) =>
+  names.length === 0 ? "" : names.length === 1 ? ` no bairro ${names[0]}` : names.length > 4 ? ` em bairros como ${list(names.slice(0, 4))}` : ` nos bairros ${list(names)}`;
 const fromPrice = (row: { billing: BillingType; min: number }) => `${formatPrice(row.min)} por ${BILLING_UNIT[row.billing]}`;
+
+/** Cidade vizinha com página própria vai direto para ela; as outras abrem a busca. */
+const nearbyHref = ({ city, state }: { city: string; state: string }) => {
+  const own = findCityPage(city, state);
+  return own ? cityPagePath(own) : `/espacos?${new URLSearchParams({ local: city })}`;
+};
 
 async function load(page: CityPage) {
   const data = await getCityListings(page);
@@ -50,11 +57,11 @@ async function load(page: CityPage) {
 export async function cityMetadata(city: CityPage): Promise<Metadata> {
   const { page, listings, cheapest } = await load(city);
   const path = cityPagePath(page);
-  const title = `Consultório para alugar em ${page.city} por hora`;
+  const title = `Consultório para alugar ${inCity(page)} por hora`;
   // Até ~155 caracteres: os bairros ficam para a página, aqui vai número, preço e o motivo do clique.
   const description = listings.length
-    ? `Salas para atendimento em ${page.city}${cheapest ? `, a partir de ${fromPrice(cheapest)}` : ""}. Veja fotos e preço e fale direto com quem anuncia pelo WhatsApp, sem comissão.`
-    : `Consultórios e salas para alugar em ${page.city} por hora, turno, dia ou mês. Fale direto com o anunciante pelo WhatsApp, sem comissão.`;
+    ? `Salas para atendimento ${inCity(page)}${cheapest ? `, a partir de ${fromPrice(cheapest)}` : ""}. Veja fotos e preço e fale direto com quem anuncia pelo WhatsApp, sem comissão.`
+    : `Consultórios e salas para alugar ${inCity(page)} por hora, turno, dia ou mês. Fale direto com o anunciante pelo WhatsApp, sem comissão.`;
   return {
     title,
     description,
@@ -72,23 +79,23 @@ export async function CityLanding({ city }: { city: CityPage }) {
   const searchHref = `/espacos?${new URLSearchParams({ local: page.city })}`;
   const hood = list(neighborhoods.map((item) => item.name));
   const priceAnswer = prices.length
-    ? `Nos anúncios do Subleasy em ${page.city}, ${list(
-        prices.map((row) => (row.min === row.max ? `a ${BILLING_UNIT[row.billing]} sai por ${formatPrice(row.min)}` : `a ${BILLING_UNIT[row.billing]} vai de ${formatPrice(row.min)} a ${formatPrice(row.max)}`)),
+    ? `Nos anúncios do Subleasy ${inCity(page)}, os preços são ${list(
+        prices.map((row) => (row.min === row.max ? `${formatPrice(row.min)} por ${BILLING_UNIT[row.billing]}` : `de ${formatPrice(row.min)} a ${formatPrice(row.max)} por ${BILLING_UNIT[row.billing]}`)),
       )}. O valor muda com o bairro, o tamanho da sala e o que está incluso, como recepção e limpeza.`
-    : `Ainda não há sala no ar em ${page.city} para servir de referência. Os anúncios novos aparecem aqui assim que são aprovados.`;
+    : `Ainda não há sala no ar ${inCity(page)} para servir de referência. Os anúncios novos aparecem aqui assim que são aprovados.`;
 
   const faq = [
-    { question: `Quanto custa alugar um consultório em ${page.city}?`, answer: priceAnswer },
+    { question: `Quanto custa alugar um consultório ${inCity(page)}?`, answer: priceAnswer },
     {
       question: "Dá para alugar a sala só por algumas horas, um turno ou um dia?",
       answer: `Sim. Cada anunciante escolhe como cobra: por hora, turno, dia ou mês.${
-        prices.length ? ` Em ${page.city}, hoje há salas ${list(prices.map((row) => BILLING_TYPES[row.billing].toLowerCase()))}.` : ""
+        prices.length ? ` Hoje, ${inCity(page)}, há salas ${list(prices.map((row) => BILLING_TYPES[row.billing].toLowerCase()))}.` : ""
       } Você combina os horários direto com quem anuncia.`,
     },
     ...(psychology
       ? [
           {
-            question: `Tem sala para psicólogo em ${page.city}?`,
+            question: `Tem sala para psicólogo ${inCity(page)}?`,
             answer: `Tem. Há salas anunciadas para psicologia, e outras aceitam profissionais de terapia e bem-estar. Antes de fechar, confira na visita se o isolamento de som atende ao seu atendimento.`,
           },
         ]
@@ -110,16 +117,16 @@ export async function CityLanding({ city }: { city: CityPage }) {
         "@type": "CollectionPage",
         "@id": `${SITE_URL}${path}#webpage`,
         url: `${SITE_URL}${path}`,
-        name: `Consultório para alugar em ${page.city}`,
+        name: `Consultório para alugar ${inCity(page)}`,
         inLanguage: "pt-BR",
         isPartOf: { "@id": `${SITE_URL}/#website` },
-        about: { "@type": "City", name: page.city, containedInPlace: { "@type": "State", name: "São Paulo" } },
+        about: { "@type": "City", name: page.city, containedInPlace: { "@type": "State", name: page.stateName } },
         mainEntity: { "@id": `${SITE_URL}${path}#salas` },
       },
       {
         "@type": "ItemList",
         "@id": `${SITE_URL}${path}#salas`,
-        name: `Salas para alugar em ${page.city}`,
+        name: `Salas para alugar ${inCity(page)}`,
         numberOfItems: listings.length,
         itemListElement: listings.map((listing, index) => ({ "@type": "ListItem", position: index + 1, url: `${SITE_URL}/espaco/${listing.slug}`, name: listing.title })),
       },
@@ -160,7 +167,7 @@ export async function CityLanding({ city }: { city: CityPage }) {
               <div className="max-w-[40rem]">
                 <Eyebrow>{page.city}, {page.state}</Eyebrow>
                 <h1 id="titulo" className="mt-3 text-display font-bold text-balance text-ink-900">
-                  Consultório para alugar em {page.city}, por hora, dia ou mês
+                  Consultório para alugar {inCity(page)}, por hora, dia ou mês
                 </h1>
                 <p className="mt-5 text-base leading-relaxed text-ink-600 sm:text-lg">
                   {listings.length ? (
@@ -170,7 +177,7 @@ export async function CityLanding({ city }: { city: CityPage }) {
                       {cheapest ? <>, a partir de <strong className="font-bold text-ink-900">{fromPrice(cheapest)}</strong></> : null}. Veja fotos e preço e chame quem anuncia pelo WhatsApp.
                     </>
                   ) : (
-                    `As salas de ${page.city} aparecem aqui assim que são aprovadas. Enquanto isso, veja as salas das cidades vizinhas.`
+                    `As salas ${ofCity(page)} aparecem aqui assim que são aprovadas. Enquanto isso, veja as salas das cidades vizinhas.`
                   )}
                 </p>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -198,7 +205,7 @@ export async function CityLanding({ city }: { city: CityPage }) {
                     sizes="(min-width: 1024px) 36rem, 100vw"
                     fetchPriority="high"
                     loading="eager"
-                    alt={`Mapa ilustrado de ${page.city} com os bairros que têm sala no ar: ${hood || page.city}.`}
+                    alt={`Mapa ilustrado ${ofCity(page)} com os bairros que têm sala no ar: ${hood || page.city}.`}
                     className="h-auto w-full"
                   />
                 </figure>
@@ -213,7 +220,7 @@ export async function CityLanding({ city }: { city: CityPage }) {
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <Eyebrow>Salas no ar agora</Eyebrow>
-                <h2 id="salas-titulo" className={`${H2} mt-3`}>Salas para atendimento em {page.city}</h2>
+                <h2 id="salas-titulo" className={`${H2} mt-3`}>Salas para atendimento {inCity(page)}</h2>
               </div>
               {listings.length > 0 && (
                 <Link href={searchHref} className="inline-flex items-center gap-1.5 font-bold text-brand-600 hover:text-brand-700">
@@ -232,7 +239,7 @@ export async function CityLanding({ city }: { city: CityPage }) {
               </ul>
             ) : (
               <p className="mt-8 max-w-xl rounded-panel bg-ink-50 p-6 text-ink-600 ring-1 ring-ink-200">
-                Nenhuma sala no ar em {page.city} neste momento. <a href="#anunciar" className="font-bold text-brand-600 hover:text-brand-700">Tem uma sala livre? Anuncie grátis</a>.
+                Nenhuma sala no ar {inCity(page)} neste momento. <a href="#anunciar" className="font-bold text-brand-600 hover:text-brand-700">Tem uma sala livre? Anuncie grátis</a>.
               </p>
             )}
           </div>
@@ -242,14 +249,14 @@ export async function CityLanding({ city }: { city: CityPage }) {
         <section aria-labelledby="preco-titulo" className="bg-ink-50 py-16 sm:py-20">
           <div className="container-page grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
             <Reveal>
-              <Eyebrow>Preço em {page.city}</Eyebrow>
-              <h2 id="preco-titulo" className={`${H2} mt-3`}>Quanto custa alugar um consultório em {page.city}</h2>
+              <Eyebrow>Preço {inCity(page)}</Eyebrow>
+              <h2 id="preco-titulo" className={`${H2} mt-3`}>Quanto custa alugar um consultório {inCity(page)}</h2>
               <p className="mt-4 text-lg leading-relaxed text-ink-600">{priceAnswer}</p>
             </Reveal>
             {prices.length > 0 && (
               <Reveal delay={100} className="self-start overflow-hidden rounded-panel bg-white ring-1 ring-ink-200">
                 <table className="w-full text-left">
-                  <caption className="sr-only">Faixa de preço das salas no ar em {page.city}, por tipo de cobrança</caption>
+                  <caption className="sr-only">Faixa de preço das salas no ar {inCity(page)}, por tipo de cobrança</caption>
                   <thead className="bg-ink-50 text-sm text-ink-600">
                     <tr>
                       <th scope="col" className="px-5 py-3.5 font-bold">Cobrança</th>
@@ -282,7 +289,7 @@ export async function CityLanding({ city }: { city: CityPage }) {
             <div className="container-page">
               <Reveal>
                 <Eyebrow>Onde ficam as salas</Eyebrow>
-                <h2 id="bairros-titulo" className={`${H2} mt-3`}>Bairros de {page.city} com sala no ar</h2>
+                <h2 id="bairros-titulo" className={`${H2} mt-3`}>Bairros {ofCity(page)} com sala no ar</h2>
               </Reveal>
               <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {neighborhoods.map((item, index) => (
@@ -304,7 +311,7 @@ export async function CityLanding({ city }: { city: CityPage }) {
           <div className="container-page grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
             <Reveal>
               <Eyebrow>Perguntas frequentes</Eyebrow>
-              <h2 id="faq-titulo" className={`${H2} mt-3`}>Dúvidas de quem procura sala em {page.city}</h2>
+              <h2 id="faq-titulo" className={`${H2} mt-3`}>Dúvidas de quem procura sala {inCity(page)}</h2>
               {nearby.length > 0 && (
                 <div className="mt-8">
                   <p className="text-sm font-bold text-ink-900">Salas em cidades vizinhas</p>
@@ -312,7 +319,7 @@ export async function CityLanding({ city }: { city: CityPage }) {
                     {nearby.map((city) => (
                       <li key={city.city}>
                         <Link
-                          href={`/espacos?${new URLSearchParams({ local: city.city })}`}
+                          href={nearbyHref(city)}
                           className="focus-ring inline-flex h-11 items-center rounded-full bg-white px-4 text-sm font-bold text-ink-800 ring-1 ring-ink-200 hover:ring-ink-400"
                         >
                           {city.city}
@@ -342,7 +349,7 @@ export async function CityLanding({ city }: { city: CityPage }) {
           <div className="container-page">
             <Reveal className="relative isolate overflow-hidden rounded-panel bg-brand-600 p-8 text-white shadow-brand sm:p-12 lg:p-16">
               <div aria-hidden className="absolute inset-0 -z-10 [background-image:linear-gradient(to_right,var(--color-brand-500)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-brand-500)_1px,transparent_1px)] [background-size:30px_30px] [mask-image:linear-gradient(to_left,rgb(0_0_0/0.6),transparent_75%)]" />
-              <h2 id="anunciar-titulo" className="max-w-[22ch] text-h1 font-bold text-balance">Sua sala em {page.city} fica livre em alguns horários?</h2>
+              <h2 id="anunciar-titulo" className="max-w-[22ch] text-h1 font-bold text-balance">Sua sala {inCity(page)} fica livre em alguns horários?</h2>
               <p className="mt-4 max-w-2xl text-lg text-brand-100">
                 {page.hostProof ? `${page.hostProof} ` : ""}O anúncio é grátis, fica pronto em 3 minutos com ajuda da IA e você não paga comissão sobre o aluguel.
               </p>
