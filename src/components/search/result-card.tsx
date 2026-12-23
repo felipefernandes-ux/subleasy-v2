@@ -102,8 +102,9 @@ export function ResultCard({ listing, onHover, priority }: { listing: SearchResu
       <a href={href} target="_blank" rel="noopener" tabIndex={-1} className="mt-3 block">
         <span className="block truncate font-bold text-ink-900 group-hover:text-brand-700">{listing.title}</span>
         <span className="mt-0.5 block truncate text-sm text-ink-600">
-          {SPACE_TYPES[listing.space_type as SpaceType] ?? listing.space_type} ・ {formatPlace(listing.city, listing.state)}
+          {formatPlace(listing.city, listing.state, listing.neighborhood)}
         </span>
+        <span className="mt-0.5 block truncate text-sm text-ink-600">{SPACE_TYPES[listing.space_type as SpaceType] ?? listing.space_type}</span>
         <span className="mt-1 block text-sm">
           <strong className="font-bold text-ink-900">{formatPrice(listing.price)}</strong>
           <span className="text-ink-600">/{unit}</span>

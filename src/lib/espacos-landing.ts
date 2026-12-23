@@ -1,20 +1,8 @@
 import type { Metadata } from "next";
 import { cityPagePath, findCityPage } from "@/lib/city-pages";
 import { findCity, type CityOption } from "@/lib/city-text";
-import { SPACE_TYPE_KEYS, type SpaceType } from "@/lib/listing-options";
-
-/** Nome do espaço no começo do título: "Consultório médico para alugar em São Paulo". */
-const TIPO_TITLE: Record<SpaceType, string> = {
-  consultorio_medico: "Consultório médico",
-  odontologia: "Consultório odontológico",
-  psicologia: "Sala de psicologia",
-  estetica: "Sala de estética",
-  terapias: "Espaço terapêutico",
-  fisioterapia: "Sala de fisioterapia",
-  nutricao: "Sala de nutrição",
-  to_fono: "Sala de TO e fonoaudiologia",
-  outro: "Sala",
-};
+import { SPACE_TYPE_KEYS, SPACE_TYPE_TITLE, type SpaceType } from "@/lib/listing-options";
+import { findProfessionPage } from "@/lib/profession-pages";
 
 type Params = Record<string, string | string[] | undefined>;
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
@@ -48,13 +36,15 @@ export function describeLanding(params: Params, cities: CityOption[]): Landing |
   const hasRooms = city ? !tipo || city.types.includes(tipo) : true;
 
   const where = city ? ` em ${city.city}` : " por hora, turno, dia ou mês";
-  const title = tipo ? `${TIPO_TITLE[tipo]} para alugar${where}` : `Consultórios e salas para alugar${where}`;
+  const title = tipo ? `${SPACE_TYPE_TITLE[tipo]} para alugar${where}` : `Consultórios e salas para alugar${where}`;
   // Cidade com página própria: a busca só pela cidade aponta para ela, e as duas não disputam a mesma busca no Google.
   const cityPage = city && !tipo ? findCityPage(city.city, city.state) : null;
+  // O tipo sem cidade aponta para a página da profissão, quando existe.
+  const professionPage = tipo && !city ? findProfessionPage(tipo) : null;
   return {
     title,
     city,
-    canonical: cityPage ? cityPagePath(cityPage) : `/espacos?${base}`,
+    canonical: cityPage ? cityPagePath(cityPage) : professionPage ? professionPage.path : `/espacos?${base}`,
     index: hasRooms && !refined && !extraTipos && Boolean(one(params.local) ? city : true),
   };
 }

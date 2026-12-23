@@ -1,3 +1,4 @@
+import { displayCity } from "./city-text";
 import { SUPABASE_URL } from "./supabase/env";
 
 // Valores aceitos pelos checks da tabela listings, com o rótulo de cada um.
@@ -139,12 +140,35 @@ export function photoUrl(path: string) {
 
 /**
  * Onde fica a sala nas listagens: "Santo André, SP", como o Marketplace do Facebook mostra um imóvel.
- * A cidade vem com o UF porque a busca mistura cidades; o bairro fica só na página do anúncio.
+ * A cidade vem com o UF porque a busca mistura cidades. Com o bairro: "Tijuca, Rio de Janeiro, RJ".
  * Sem o UF (dado antigo), mostra só a cidade.
  */
-export function formatPlace(city: string, state?: string | null) {
+export function formatPlace(city: string, state?: string | null, neighborhood?: string | null) {
   const uf = state?.trim().toUpperCase();
-  return uf ? `${city}, ${uf}` : city;
+  return [neighborhood ? displayCity(neighborhood) : "", displayCity(city), uf].filter(Boolean).join(", ");
+}
+
+/** Nome do espaço nos títulos para o Google: "Consultório médico em São Paulo". */
+export const SPACE_TYPE_TITLE: Record<SpaceType, string> = {
+  consultorio_medico: "Consultório médico",
+  odontologia: "Consultório odontológico",
+  psicologia: "Sala de psicologia",
+  estetica: "Sala de estética",
+  terapias: "Espaço terapêutico",
+  fisioterapia: "Sala de fisioterapia",
+  nutricao: "Sala de nutrição",
+  to_fono: "Sala de TO e fonoaudiologia",
+  outro: "Sala",
+};
+
+/**
+ * Título do anúncio para o Google e as IAs, montado dos campos: "Sala de psicologia a R$ 25 por hora: Tijuca, Rio de Janeiro".
+ * O título que o anunciante escreveu continua na página (H1) e no compartilhamento.
+ */
+export function listingSeoTitle(listing: { space_type: string; price: number; billing_type: string; neighborhood: string; city: string }) {
+  const type = listing.space_type === "outro" ? "Sala para atendimento" : (SPACE_TYPE_TITLE[listing.space_type as SpaceType] ?? "Sala");
+  const unit = BILLING_UNIT[listing.billing_type as BillingType] ?? listing.billing_type;
+  return `${type} a ${formatPrice(Number(listing.price))} por ${unit}: ${formatPlace(listing.city, null, listing.neighborhood)}`;
 }
 
 export function formatPrice(price: number) {

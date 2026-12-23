@@ -9,6 +9,8 @@ export type RelatedListing = {
   title: string;
   space_type: string;
   city: string;
+  /** Opcional: o perfil público não devolve o bairro. */
+  neighborhood?: string;
   /** Opcional: o perfil público só o devolve depois da migração perfil_publico_com_uf. */
   state?: string;
   price: number;
@@ -38,8 +40,9 @@ export function ListingCard({ listing, corner }: { listing: RelatedListing; corn
         </span>
         <span className="mt-3 block truncate font-bold text-ink-900 group-hover:text-brand-700">{listing.title}</span>
         <span className="mt-0.5 block truncate text-sm text-ink-600">
-          {SPACE_TYPES[listing.space_type as SpaceType] ?? listing.space_type} ・ {formatPlace(listing.city, listing.state)}
+          {formatPlace(listing.city, listing.state, listing.neighborhood)}
         </span>
+        <span className="mt-0.5 block truncate text-sm text-ink-600">{SPACE_TYPES[listing.space_type as SpaceType] ?? listing.space_type}</span>
         <span className="mt-1 block text-sm">
           <strong className="font-bold text-ink-900">{formatPrice(listing.price)}</strong>
           <span className="text-ink-600">/{BILLING_UNIT[listing.billing_type as BillingType] ?? listing.billing_type}</span>

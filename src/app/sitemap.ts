@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { CITY_PAGES, cityPagePath } from "@/lib/city-pages";
 import { TERMS_VERSION } from "@/lib/legal";
+import { PROFESSION_PAGES, cityTypeHref, cityTypePairs } from "@/lib/profession-pages";
 import { SITE_URL } from "@/lib/site";
 import { createPublicClient } from "@/lib/supabase/public";
 
@@ -9,7 +10,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { data: listings } = await createPublicClient()
     .from("listings")
-    .select("slug, updated_at")
+    .select("slug, updated_at, city, state, space_type")
     .eq("status", "active")
     .gt("expires_at", new Date().toISOString())
     .order("published_at", { ascending: false })
@@ -33,6 +34,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: "daily" as const,
       priority: 0.9,
+    })),
+    ...PROFESSION_PAGES.filter((page) => listings?.some((listing) => listing.space_type === page.type)).map((page) => ({
+      url: `${SITE_URL}${page.path}`,
+      lastModified: new Date(),
+      changeFrequency: "daily" as const,
+      priority: 0.9,
+    })),
+    // Cidade e tipo com 3 salas ou mais. O "&" da URL precisa sair escapado no XML.
+    ...cityTypePairs(listings ?? []).map((pair) => ({
+      url: `${SITE_URL}${cityTypeHref(pair.city, pair.type).replaceAll("&", "&amp;")}`,
+      lastModified: new Date(),
+      changeFrequency: "daily" as const,
+      priority: 0.8,
     })),
     ...(listings ?? []).map((listing) => ({
       url: `${SITE_URL}/espaco/${listing.slug}`,

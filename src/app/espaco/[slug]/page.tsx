@@ -8,7 +8,7 @@ import { SiteHeader } from "@/components/site-header";
 import { ViewTracker } from "@/components/view-tracker";
 import { MobileContact, WhatsAppButton } from "@/components/whatsapp-button";
 import { RelatedListings } from "@/components/related-listings";
-import { BILLING_UNIT, SPACE_TYPES, formatPrice, photoUrl, type BillingType, type SpaceType } from "@/lib/listing-options";
+import { BILLING_UNIT, SPACE_TYPES, formatPrice, listingSeoTitle, photoUrl, type BillingType, type SpaceType } from "@/lib/listing-options";
 import { STATUS_LABEL, getAdminClient } from "@/lib/admin-preview";
 import { createPublicClient } from "@/lib/supabase/public";
 
@@ -58,7 +58,7 @@ async function getRelated(listing: { id: string; city: string; space_type: strin
 
   const { data } = await createPublicClient()
     .from("listings")
-    .select("slug, title, space_type, city, state, price, billing_type, photos, photo_sizes")
+    .select("slug, title, space_type, neighborhood, city, state, price, billing_type, photos, photo_sizes")
     .eq("status", "active")
     .neq("id", listing.id)
     .or(`city.eq."${listing.city.replace(/"/g, "")}",space_type.eq.${listing.space_type}`)
@@ -76,7 +76,7 @@ export async function generateMetadata({ params }: PageProps<"/espaco/[slug]">):
   const description = listing.short_summary ?? `${listing.neighborhood}, ${listing.city}`;
   const image = listing.photos[0] ? photoUrl(listing.photos[0]) : undefined;
   return {
-    title: listing.title,
+    title: listingSeoTitle(listing),
     description,
     alternates: { canonical: `/espaco/${slug}` },
     openGraph: { title: listing.title, description, url: `/espaco/${slug}`, images: image ? [{ url: image }] : undefined },
