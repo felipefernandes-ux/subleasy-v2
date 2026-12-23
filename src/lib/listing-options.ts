@@ -49,8 +49,8 @@ export function amenityLabel(key: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-// Dias que um anúncio fica no ar a cada publicação ou renovação.
-export const LISTING_DAYS = 30;
+// Dias que um anúncio fica no ar a cada publicação ou renovação. Mude junto a função renew_listing do banco.
+export const LISTING_DAYS = 60;
 
 // Estado do anúncio para o painel: a cor e as ações mudam com o prazo.
 export type Phase = "draft" | "review" | "live" | "due" | "over" | "paused";

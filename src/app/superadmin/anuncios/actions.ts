@@ -268,7 +268,7 @@ export async function adminResumeListing(listingId: string, reason: string): Pro
   return { ok: true };
 }
 
-/** Renova por mais 30 dias, a partir do fim do prazo atual (ou de hoje, se já venceu). */
+/** Renova por mais LISTING_DAYS dias, a partir do fim do prazo atual (ou de hoje, se já venceu). */
 export async function adminRenewListing(listingId: string, reason: string): Promise<ListingActionResult> {
   await requireAdmin(`/anuncios/${listingId}`);
   if (reason.trim().length < 3) return { ok: false, error: REASON_ERROR };

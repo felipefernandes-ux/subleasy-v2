@@ -4,6 +4,7 @@ import { startTransition, useActionState, type ReactNode } from "react";
 import { adminSaveListing, type AdminListingState } from "@/app/superadmin/anuncios/actions";
 import { Button, ButtonLink, Card, CardHeader, Field } from "@/components/superadmin/ui";
 import {
+  LISTING_DAYS,
   AMENITIES,
   BILLING_TYPES,
   HIGHLIGHTS,
@@ -223,7 +224,7 @@ export function ListingEditForm({ listing }: { listing: EditableAdminListing }) 
       </Card>
 
       <Card>
-        <CardHeader title="Publicação" description="Colocar no ar define a data de publicação e, se o prazo estiver vencido ou vazio, mais 30 dias." />
+        <CardHeader title="Publicação" description={`Colocar no ar define a data de publicação e, se o prazo estiver vencido ou vazio, mais ${LISTING_DAYS} dias.`} />
         <div className="grid gap-4 p-5 sm:grid-cols-2">
           <Field label="Status" htmlFor="status">
             <select id="status" name="status" defaultValue={listing.status} className="sa-input">

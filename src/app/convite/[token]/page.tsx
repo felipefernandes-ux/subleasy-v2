@@ -9,6 +9,7 @@ import { Reveal } from "@/components/reveal";
 import { AiBadge, CheckIcon, Logo, buttonClasses } from "@/components/ui";
 import { INVITE_CAMPAIGN, verifyInviteToken } from "@/lib/invite-token";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { LISTING_DAYS } from "@/lib/listing-options";
 
 export const metadata: Metadata = {
   title: "Convite para o Subleasy 2.0",
@@ -161,7 +162,7 @@ async function InviteContent({ params }: { params: Promise<{ token: string }> })
               <div>
                 <p className="text-h3 font-bold text-ink-900">Anúncio que não sai do ar sem você saber.</p>
                 <p className="mt-1 text-ink-700">
-                  O anúncio fica 30 dias no ar. Antes de vencer, você recebe um aviso e renova grátis com um clique. Se não renovar, ele sai da
+                  O anúncio fica {LISTING_DAYS} dias no ar. Antes de vencer, você recebe um aviso e renova grátis com um clique. Se não renovar, ele sai da
                   busca e continua salvo no seu painel.
                 </p>
               </div>

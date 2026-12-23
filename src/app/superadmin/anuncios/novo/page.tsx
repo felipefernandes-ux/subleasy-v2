@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CheckCircleIcon, WarningCircleIcon } from "@phosphor-icons/react/ssr";
 import { Button, ButtonLink, Card, CardHeader, Field, PageHeader, SearchInput } from "@/components/superadmin/ui";
+import { LISTING_DAYS } from "@/lib/listing-options";
 
 export const metadata: Metadata = { title: "Criar anúncio em nome de" };
 
@@ -80,7 +81,7 @@ export default function NewListingPage() {
             <div className="space-y-4 p-5">
               <p className="flex gap-2 text-sa-base text-sa-body">
                 <CheckCircleIcon className="mt-0.5 size-4 shrink-0 text-mint-700" weight="fill" aria-hidden />
-                Com autorização registrada, o anúncio vai direto ao ar (você já é o revisor) e o prazo de 30 dias começa.
+                Com autorização registrada, o anúncio vai direto ao ar (você já é o revisor) e o prazo de {LISTING_DAYS} dias começa.
               </p>
               <p className="flex gap-2 text-sa-base text-sa-body">
                 <CheckCircleIcon className="mt-0.5 size-4 shrink-0 text-mint-700" weight="fill" aria-hidden />

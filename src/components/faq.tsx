@@ -1,4 +1,5 @@
 import { Eyebrow } from "./ui";
+import { LISTING_DAYS } from "@/lib/listing-options";
 
 export const FAQ_ITEMS = [
   {
@@ -19,7 +20,7 @@ export const FAQ_ITEMS = [
   {
     question: "Por quanto tempo o anúncio fica no ar?",
     answer:
-      "Por 30 dias a partir da publicação. Antes do fim do prazo, você renova grátis com um clique por mais 30 dias. Se não renovar, o anúncio sai da busca e para de receber contatos, mas continua salvo no seu painel para voltar ao ar quando quiser.",
+      `Por ${LISTING_DAYS} dias a partir da publicação. Antes do fim do prazo, você renova grátis com um clique por mais ${LISTING_DAYS} dias. Se não renovar, o anúncio sai da busca e para de receber contatos, mas continua salvo no seu painel para voltar ao ar quando quiser.`,
   },
   {
     question: "Preciso ter CRP, CRM ou CRO para alugar uma sala?",

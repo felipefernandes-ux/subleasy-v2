@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRightIcon, CheckCircleIcon, CircleIcon, ImageIcon, WarningCircleIcon } from "@phosphor-icons/react/ssr";
 import { ListingCardTop, type CardTag } from "./host-listing-cards";
 import { buttonClasses } from "./ui";
-import { BILLING_UNIT, formatPrice, photoUrl, type BillingType } from "@/lib/listing-options";
+import { LISTING_DAYS, BILLING_UNIT, formatPrice, photoUrl, type BillingType } from "@/lib/listing-options";
 import type { Market } from "@/lib/dashboard-metrics";
 
 export type DashboardListingRow = {
@@ -26,7 +26,6 @@ export type DashboardListingRow = {
   url: string;
 };
 
-const LISTING_DAYS = 30;
 const unit = (billing: string) => BILLING_UNIT[billing as BillingType] ?? billing;
 
 function Thumb({ photo, size }: { photo: string | null; size: string }) {

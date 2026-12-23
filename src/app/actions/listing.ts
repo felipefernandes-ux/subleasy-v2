@@ -506,7 +506,7 @@ export async function deleteDraft(listingId: string) {
   refresh();
 }
 
-/** Renova o anúncio por mais 30 dias, grátis. O prazo só muda por esta função do banco. */
+/** Renova o anúncio por mais 60 dias, grátis. O prazo só muda por esta função do banco. */
 export async function renewListing(listingId: string) {
   const { supabase, listing } = await ownListing(listingId);
   if (!listing) return;

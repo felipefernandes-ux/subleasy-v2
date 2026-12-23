@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ArrowRightIcon, CheckIcon, Eyebrow, SearchIcon, buttonClasses } from "@/components/ui";
 import { SITE_URL } from "@/lib/site";
+import { LISTING_DAYS } from "@/lib/listing-options";
 
 // Palavra-chave principal: "como funciona a sublocação de consultório" (ver docs/como-funciona/seo.md).
 const TITLE = "Como funciona a sublocação de consultório";
@@ -58,7 +59,7 @@ const HOST_STEPS = [
   {
     title: "Receba contatos e acompanhe",
     body: "Profissionais chamam no WhatsApp ou mandam mensagem. No painel, você vê quantas pessoas abriram a sala e quantas entraram em contato.",
-    meta: "30 dias no ar",
+    meta: `${LISTING_DAYS} dias no ar`,
   },
 ] as const;
 
@@ -166,7 +167,7 @@ const FAQ = [
   {
     question: "Por quanto tempo o anúncio fica no ar?",
     answer:
-      "Por 30 dias a partir da publicação. Antes do fim do prazo, você renova grátis com um clique. Se não renovar, o anúncio sai da busca e continua salvo no seu painel.",
+      `Por ${LISTING_DAYS} dias a partir da publicação. Antes do fim do prazo, você renova grátis com um clique. Se não renovar, o anúncio sai da busca e continua salvo no seu painel.`,
   },
   {
     question: "Preciso de contrato para sublocar uma sala?",

@@ -20,7 +20,7 @@ import {
   PageHeader,
 } from "@/components/superadmin/ui";
 import { requireAdmin } from "@/lib/superadmin/auth";
-import { AMENITIES, BILLING_TYPES, HIGHLIGHTS, OFFERS, SPACE_TYPES, formatWhatsApp } from "@/lib/listing-options";
+import { LISTING_DAYS, AMENITIES, BILLING_TYPES, HIGHLIGHTS, OFFERS, SPACE_TYPES, formatWhatsApp } from "@/lib/listing-options";
 import { getPublicOrigin } from "@/lib/origin";
 import { loadListingFull } from "@/lib/superadmin/listing-detail";
 import { loadAdminListings } from "@/lib/superadmin/listings";
@@ -300,11 +300,11 @@ async function ListingDetail({
                   trigger={
                     <>
                       <ArrowClockwiseIcon className="size-4" weight="bold" aria-hidden />
-                      Renovar por 30 dias
+                      Renovar por {LISTING_DAYS} dias
                     </>
                   }
-                  title="Renovar por 30 dias"
-                  description="Soma 30 dias ao prazo atual, ou a partir de hoje se o anúncio já venceu."
+                  title={`Renovar por ${LISTING_DAYS} dias`}
+                  description={`Soma ${LISTING_DAYS} dias ao prazo atual, ou a partir de hoje se o anúncio já venceu.`}
                   confirmLabel="Renovar"
                   onConfirm={adminRenewListing.bind(null, row.id)}
                 />

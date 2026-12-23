@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Fill, LegalPage } from "@/components/legal-page";
 import { LEGAL, TERMS_EFFECTIVE_LABEL } from "@/lib/legal";
+import { LISTING_DAYS } from "@/lib/listing-options";
 
 export const metadata: Metadata = {
   title: "Termos de uso",
@@ -86,8 +87,8 @@ export default function TermosPage() {
 
       <h3>Prazo do anúncio</h3>
       <p>
-        Cada anúncio fica no ar por 30 dias a partir da publicação. Antes do fim do prazo, você
-        pode renovar por mais 30 dias, sem custo. Sem renovação, o anúncio sai da busca e deixa de
+        Cada anúncio fica no ar por {LISTING_DAYS} dias a partir da publicação. Antes do fim do prazo, você
+        pode renovar por mais {LISTING_DAYS} dias, sem custo. Sem renovação, o anúncio sai da busca e deixa de
         receber contatos. Ele continua salvo no seu painel e volta ao ar quando você renovar.
       </p>
 

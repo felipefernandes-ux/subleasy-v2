@@ -10,7 +10,7 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   "listing.edit": "Editou anúncio",
   "listing.pause": "Pausou anúncio",
   "listing.resume": "Reativou anúncio",
-  "listing.renew": "Renovou anúncio por 30 dias",
+  "listing.renew": "Renovou anúncio",
   "listing.delete": "Excluiu anúncio",
   "user.suspend": "Suspendeu conta",
   "user.reactivate": "Reativou conta",

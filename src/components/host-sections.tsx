@@ -1,4 +1,5 @@
 import { AiBadge, ArrowRightIcon, CheckIcon, buttonClasses } from "./ui";
+import { LISTING_DAYS } from "@/lib/listing-options";
 
 const STEPS = [
   {
@@ -86,7 +87,7 @@ const HOST_BENEFITS = [
   "Veja quantas pessoas abriram sua sala e quantas chamaram no WhatsApp.",
   "Compare seu preço com salas parecidas da região.",
   "Receba uma recomendação por semana do que mudar no anúncio.",
-  "Seu anúncio fica no ar por 30 dias e renova grátis com um clique.",
+  `Seu anúncio fica no ar por ${LISTING_DAYS} dias e renova grátis com um clique.`,
 ];
 
 export function HostDashboard() {
